@@ -32,6 +32,10 @@ PACKAGE_DIR="${PROJECT_ROOT}/Packaged"
 
 # Pixel Streaming
 PIXEL_STREAMING_URL="${PIXEL_STREAMING_URL:-ws://127.0.0.1:8888}"
+# nvidia-smi physical indices; Vulkan adapter ordering is verified at launch.
+RENDER_GPU="${RENDER_GPU:-3}"
+ENCODE_GPU="${ENCODE_GPU:-4}"
+GPU_ARGS=()
 
 PS_ROOT="${PS_ROOT:-${PROJECT_ROOT}/PixelStreamingInfrastructure-UE4.27}"
 PS_SIGNAL_DIR="${PS_ROOT}/SignallingWebServer/platform_scripts/bash"
@@ -45,6 +49,32 @@ mkdir -p "${LOG_DIR}" "${PID_DIR}"
 # ============================================================
 # Helpers
 # ============================================================
+
+configure_streaming_gpus()
+{
+    [[ "${RENDER_GPU}" =~ ^[0-9]+$ && "${ENCODE_GPU}" =~ ^[0-9]+$ ]] || die "GPU indices must be non-negative integers."
+    command -v nvidia-smi >/dev/null || die "nvidia-smi is required."
+    command -v vulkaninfo >/dev/null || die "vulkaninfo is required to verify Vulkan GPU ordering."
+    local render_uuid encoder_bus adapter
+    render_uuid="$(nvidia-smi -i "${RENDER_GPU}" --query-gpu=uuid --format=csv,noheader)" || die "Render GPU not found."
+    encoder_bus="$(nvidia-smi -i "${ENCODE_GPU}" --query-gpu=pci.bus_id --format=csv,noheader)" || die "Encoder GPU not found."
+    adapter="$(vulkaninfo --summary 2>"${LOG_DIR}/vulkan-probe.log" | python3 -c '
+import re, sys
+text = sys.stdin.read()
+uuid = sys.argv[1].removeprefix("GPU-").lower()
+for index, block in re.findall(r"GPU(\d+):(.*?)(?=\nGPU\d+:|\Z)", text, re.S):
+    if re.search(r"deviceUUID\s*=\s*" + re.escape(uuid), block, re.I):
+        print(index)
+        break
+else:
+    sys.exit("Render GPU UUID missing from Vulkan enumeration")
+' "${render_uuid}")" || die "Cannot map render GPU to Vulkan adapter."
+    # CUDA accepts the conventional 4-digit PCI domain.
+    encoder_bus="${encoder_bus:4}"
+    GPU_ARGS=(-vulkan "-graphicsadapter=${adapter}" "-NVENCEncoderPCIBusID=${encoder_bus}")
+    echo "Render GPU ${RENDER_GPU}: ${render_uuid}, Vulkan adapter ${adapter}"
+    echo "Encode GPU ${ENCODE_GPU}: PCI ${encoder_bus} (NVENC)"
+}
 
 die()
 {
@@ -295,6 +325,7 @@ cmd_pixel_editor()
     info "Starting Unreal project in game mode with Pixel Streaming"
 
     check_exec "${UNREAL_EDITOR}"
+    configure_streaming_gpus
 
     echo "Pixel Streaming URL:"
     echo "  ${PIXEL_STREAMING_URL}"
@@ -307,6 +338,7 @@ cmd_pixel_editor()
         -game \
         -RenderOffScreen \
         -AudioMixer \
+        "${GPU_ARGS[@]}" \
         -PixelStreamingURL="${PIXEL_STREAMING_URL}"
 }
 
@@ -386,6 +418,7 @@ find_packaged_app()
 cmd_pixel_run()
 {
     info "Starting packaged TestDemo with Pixel Streaming"
+    configure_streaming_gpus
 
     local app
 
@@ -406,6 +439,7 @@ cmd_pixel_run()
     echo
 
     exec "${app}" \
+        "${GPU_ARGS[@]}" \
         -RenderOffScreen \
         -PixelStreamingURL="${PIXEL_STREAMING_URL}"
 }
@@ -593,6 +627,9 @@ Examples:
 
 
 Environment overrides:
+
+  RENDER_GPU=3 ENCODE_GPU=4 $0 pixel-editor
+      Physical nvidia-smi indices; requires rebuilt EncoderNVENC module/game.
 
   UE_ROOT=/opt/UnrealEngine $0 build
 

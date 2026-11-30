@@ -13,6 +13,12 @@
 #include "PixelStreamingStats.h"
 #include "LatencyTester.h"
 #include "VideoCapturerContext.h"
+#include "HAL/IConsoleManager.h"
+
+static TAutoConsoleVariable<int32> CVarTaskBReadback(
+	TEXT("PixelStreaming.TaskBReadback"), 0,
+	TEXT("Enable the independent experimental DRAM readback diagnostics (not the NVENC cross-GPU transfer)."),
+	ECVF_RenderThreadSafe);
 
 FVideoCapturer::FVideoCapturer(FPlayerId InPlayerId)
 	: bInitialized(false)
@@ -97,7 +103,7 @@ void FVideoCapturer::OnFrameReady(const FTexture2DRHIRef& FrameBuffer)
 	//
 	// The original Pixel Streaming path below remains unchanged.
 	// ---------------------------------------------------------
-	TaskBProcessCompletedReadbacks();
+	if (CVarTaskBReadback.GetValueOnRenderThread()) TaskBProcessCompletedReadbacks();
 
 
 	if(CurrentState != webrtc::MediaSourceInterface::SourceState::kLive)
@@ -127,7 +133,7 @@ void FVideoCapturer::OnFrameReady(const FTexture2DRHIRef& FrameBuffer)
 	// Actual texture copy (i.e the actual "capture")
 	CopyTexture(FrameBuffer, Texture);
 
-	TaskBSubmitReadback(FrameBuffer, TimestampUs);
+	if (CVarTaskBReadback.GetValueOnRenderThread()) TaskBSubmitReadback(FrameBuffer, TimestampUs);
 
 	// Latency test post capture
 	if(FLatencyTester::IsTestRunning() && FLatencyTester::GetTestStage() == FLatencyTester::ELatencyTestStage::POST_CAPTURE)
