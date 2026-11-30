@@ -1,0 +1,143 @@
+{
+  "instances": 7,
+  "requested_seconds": 90,
+  "simultaneous_seconds": 90.157,
+  "render_gpu": 3,
+  "encode_gpu": 4,
+  "results": [
+    {
+      "instance": 1,
+      "frames": 2711,
+      "max_frame_gap_s": 0.08768820902332664,
+      "errors": [],
+      "ue_pid": 3727831,
+      "resolution": [
+        1280,
+        720
+      ],
+      "observation_frames": 2702,
+      "observation_fps": 29.97,
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "device_binding_verified": true,
+      "failure_log_lines": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    },
+    {
+      "instance": 2,
+      "frames": 2707,
+      "max_frame_gap_s": 0.0914620696566999,
+      "errors": [],
+      "ue_pid": 3727835,
+      "resolution": [
+        1280,
+        720
+      ],
+      "observation_frames": 2703,
+      "observation_fps": 29.98,
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "device_binding_verified": true,
+      "failure_log_lines": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    },
+    {
+      "instance": 3,
+      "frames": 2716,
+      "max_frame_gap_s": 0.10688364412635565,
+      "errors": [],
+      "ue_pid": 3727841,
+      "resolution": [
+        1280,
+        720
+      ],
+      "observation_frames": 2701,
+      "observation_fps": 29.96,
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "device_binding_verified": true,
+      "failure_log_lines": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    },
+    {
+      "instance": 4,
+      "frames": 2714,
+      "max_frame_gap_s": 0.09574356907978654,
+      "errors": [],
+      "ue_pid": 3727853,
+      "resolution": [
+        1280,
+        720
+      ],
+      "observation_frames": 2704,
+      "observation_fps": 29.99,
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "device_binding_verified": true,
+      "failure_log_lines": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    },
+    {
+      "instance": 5,
+      "frames": 2710,
+      "max_frame_gap_s": 0.09468527184799314,
+      "errors": [],
+      "ue_pid": 3727865,
+      "resolution": [
+        1280,
+        720
+      ],
+      "observation_frames": 2704,
+      "observation_fps": 29.99,
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "device_binding_verified": true,
+      "failure_log_lines": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    },
+    {
+      "instance": 6,
+      "frames": 2707,
+      "max_frame_gap_s": 0.09149352228268981,
+      "errors": [],
+      "ue_pid": 3727878,
+      "resolution": [
+        1280,
+        720
+      ],
+      "observation_frames": 2705,
+      "observation_fps": 30.0,
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "device_binding_verified": true,
+      "failure_log_lines": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    },
+    {
+      "instance": 7,
+      "frames": 2712,
+      "max_frame_gap_s": 0.08209616597741842,
+      "errors": [],
+      "ue_pid": 3727886,
+      "resolution": [
+        1280,
+        720
+      ],
+      "observation_frames": 2703,
+      "observation_fps": 29.98,
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "device_binding_verified": true,
+      "failure_log_lines": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    }
+  ],
+  "passed": true
+}

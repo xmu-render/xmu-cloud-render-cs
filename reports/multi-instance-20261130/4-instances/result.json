@@ -1,0 +1,86 @@
+{
+  "instances": 4,
+  "requested_seconds": 90,
+  "simultaneous_seconds": 90.027,
+  "render_gpu": 3,
+  "encode_gpu": 4,
+  "results": [
+    {
+      "instance": 1,
+      "frames": 2697,
+      "max_frame_gap_s": 0.11278140917420387,
+      "errors": [],
+      "ue_pid": 3718141,
+      "resolution": [
+        1280,
+        720
+      ],
+      "observation_frames": 2695,
+      "observation_fps": 29.94,
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "device_binding_verified": true,
+      "failure_log_lines": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    },
+    {
+      "instance": 2,
+      "frames": 2700,
+      "max_frame_gap_s": 0.10701545607298613,
+      "errors": [],
+      "ue_pid": 3718146,
+      "resolution": [
+        1280,
+        720
+      ],
+      "observation_frames": 2696,
+      "observation_fps": 29.95,
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "device_binding_verified": true,
+      "failure_log_lines": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    },
+    {
+      "instance": 3,
+      "frames": 2697,
+      "max_frame_gap_s": 0.11294960370287299,
+      "errors": [],
+      "ue_pid": 3718159,
+      "resolution": [
+        1280,
+        720
+      ],
+      "observation_frames": 2694,
+      "observation_fps": 29.92,
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "device_binding_verified": true,
+      "failure_log_lines": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    },
+    {
+      "instance": 4,
+      "frames": 2703,
+      "max_frame_gap_s": 0.12048414396122098,
+      "errors": [],
+      "ue_pid": 3718171,
+      "resolution": [
+        1280,
+        720
+      ],
+      "observation_frames": 2695,
+      "observation_fps": 29.94,
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "device_binding_verified": true,
+      "failure_log_lines": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    }
+  ],
+  "passed": true
+}
