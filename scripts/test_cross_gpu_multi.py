@@ -5,6 +5,7 @@ import asyncio
 import json
 import os
 import re
+import shlex
 import socket
 import subprocess
 import time
@@ -23,8 +24,9 @@ EDITOR = ROOT / 'UE4.27/Engine/Binaries/Linux/UE4Editor'
 
 
 class Instance:
-    def __init__(self, number, out):
+    def __init__(self, number, out, native_gpu=None):
         self.number = number
+        self.native_gpu = native_gpu
         self.folder = out / f'instance-{number}'
         self.folder.mkdir()
         self.data = dict(instance=number, frames=0, max_frame_gap_s=0, errors=[])
@@ -44,9 +46,19 @@ class Instance:
         for sock in sockets:
             sock.close()
         wrapper = self.folder / 'editor-wrapper.sh'
-        wrapper.write_text(f'#!/bin/bash\nexec "{EDITOR}" "$@" -unattended -nosound '
-            f'-ResX=1280 -ResY=720 -ForceRes -ExecCmds="t.MaxFPS 30" '
-            f'-UserDir="{self.folder / "user"}" -abslog="{self.folder / "unreal.log"}"\n')
+        settings = ['-unattended', '-nosound', '-ForceRes', f'-UserDir={self.folder / "user"}',
+                    f'-abslog={self.folder / "unreal.log"}']
+        if self.native_gpu is None:
+            settings += ['-ResX=1280', '-ResY=720', '-ExecCmds=t.MaxFPS 30']
+        else:
+            settings += ['-ResX=1920', '-ResY=1080', '-ExecCmds=t.MaxFPS 60',
+                         '-PixelStreamingWebRTCMaxFps=60', '-PixelStreamingUseBackBufferSize',
+                         '-PixelStreamingWebRTCDegradationPreference=MAINTAIN_RESOLUTION']
+        # ue.sh maps Vulkan by GPU UUID. Omit the encoder override for the stock same-device path.
+        wrapper.write_text('#!/bin/bash\n' +
+            ('args=()\nfor arg in "$@"; do\n  [[ "$arg" == -NVENCEncoderPCIBusID=* ]] || args+=("$arg")\ndone\n'
+             if self.native_gpu is not None else 'args=("$@")\n') +
+            f'exec {shlex.quote(str(EDITOR))} "${{args[@]}}" {shlex.join(settings)}\n')
         wrapper.chmod(0o755)
         with (self.folder / 'signalling.log').open('wb') as log:
             self.server = subprocess.Popen(['node', '-r', str(PRELOAD),
@@ -55,7 +67,9 @@ class Instance:
         with (self.folder / 'launch.log').open('wb') as log:
             self.ue = subprocess.Popen(['bash', 'scripts/ue.sh', 'pixel-editor'],
                 cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
-                env=dict(os.environ, RENDER_GPU='3', ENCODE_GPU='4',
+                env=dict(os.environ,
+                    RENDER_GPU=str(self.native_gpu if self.native_gpu is not None else 3),
+                    ENCODE_GPU=str(self.native_gpu if self.native_gpu is not None else 4),
                     XDG_CACHE_HOME=str(self.folder / 'cache'), UNREAL_EDITOR=str(wrapper),
                     PIXEL_STREAMING_URL=f'ws://127.0.0.1:{streamer_port}'))
         self.data['ue_pid'] = self.ue.pid
@@ -77,6 +91,10 @@ class Instance:
                 self.data['resolution'] = [frame.width, frame.height]
             else:
                 self.data['max_frame_gap_s'] = max(self.data['max_frame_gap_s'], now - self.last_frame)
+            if self.native_gpu is not None and (frame.width, frame.height) != (1920, 1080):
+                size = [frame.width, frame.height]
+                if size not in self.data.setdefault('unexpected_resolutions', []):
+                    self.data['unexpected_resolutions'].append(size)
             self.last_frame = now
             self.data['frames'] += 1
 
@@ -152,11 +170,13 @@ class Instance:
                 self.data[f'{name}_exit_after_cleanup'] = proc.returncode
 
 
-async def capture_gpu(out):
+async def capture_gpu(out, gpu_ids='3,4', ramp=None):
     with (out / 'gpu.csv').open('w', buffering=1) as log:
-        log.write('epoch,gpu,memory.used (MiB),utilization.gpu (%),utilization.encoder (%),encoder.sessions\n')
+        prefix = 'target_tasks,phase,' if ramp is not None else ''
+        log.write(prefix + 'epoch,gpu,memory.used (MiB),utilization.gpu (%),utilization.encoder (%),encoder.sessions\n')
         while True:
-            proc = await asyncio.create_subprocess_exec('nvidia-smi', '-i', '3,4',
+            stage = f'{ramp["target"]},{ramp["phase"]},' if ramp is not None else ''
+            proc = await asyncio.create_subprocess_exec('nvidia-smi', '-i', gpu_ids,
                 '--query-gpu=index,memory.used,utilization.gpu,utilization.encoder,encoder.stats.sessionCount',
                 '--format=csv,noheader,nounits', stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE)
@@ -171,7 +191,7 @@ async def capture_gpu(out):
                 raise RuntimeError(error.decode(errors='replace').strip() or raw.decode().strip())
             timestamp = time.time()
             for line in raw.decode().strip().splitlines():
-                log.write(f'{timestamp:.3f},{line}\n')
+                log.write(f'{stage}{timestamp:.3f},{line}\n')
             await asyncio.sleep(1)
 
 

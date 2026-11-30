@@ -1,0 +1,257 @@
+{
+  "gpu": 3,
+  "gpu_name": "NVIDIA GeForce RTX 3090",
+  "gpu_pci": "00000000:57:00.0",
+  "driver": "580.178.04",
+  "baseline_memory_mib": 0,
+  "total_memory_mib": 24576,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "target_fps": 60,
+  "requested_stages": 6,
+  "stage_seconds": 30,
+  "stages": [
+    {
+      "target_tasks": 1,
+      "issues": {},
+      "observation_seconds": 30.093,
+      "decoded_fps": [
+        59.52
+      ],
+      "peak_memory_mib": 1345,
+      "peak_steady_memory_mib": 1278,
+      "peak_gpu_util_pct": 22,
+      "peak_encoder_util_pct": 23,
+      "peak_encoder_sessions": 1,
+      "observation_gpu_samples": 28
+    },
+    {
+      "target_tasks": 2,
+      "issues": {},
+      "observation_seconds": 30.091,
+      "decoded_fps": [
+        59.59,
+        59.55
+      ],
+      "peak_memory_mib": 2544,
+      "peak_steady_memory_mib": 2544,
+      "peak_gpu_util_pct": 52,
+      "peak_encoder_util_pct": 56,
+      "peak_encoder_sessions": 2,
+      "observation_gpu_samples": 27
+    },
+    {
+      "target_tasks": 3,
+      "issues": {},
+      "observation_seconds": 30.078,
+      "decoded_fps": [
+        59.65,
+        59.48,
+        59.51
+      ],
+      "peak_memory_mib": 3809,
+      "peak_steady_memory_mib": 3809,
+      "peak_gpu_util_pct": 65,
+      "peak_encoder_util_pct": 59,
+      "peak_encoder_sessions": 3,
+      "observation_gpu_samples": 28
+    },
+    {
+      "target_tasks": 4,
+      "issues": {},
+      "observation_seconds": 30.08,
+      "decoded_fps": [
+        59.11,
+        59.67,
+        59.27,
+        59.61
+      ],
+      "peak_memory_mib": 5075,
+      "peak_steady_memory_mib": 5075,
+      "peak_gpu_util_pct": 91,
+      "peak_encoder_util_pct": 83,
+      "peak_encoder_sessions": 4,
+      "observation_gpu_samples": 28
+    },
+    {
+      "target_tasks": 5,
+      "issues": {},
+      "observation_seconds": 30.089,
+      "decoded_fps": [
+        52.44,
+        52.31,
+        52.38,
+        51.81,
+        51.08
+      ],
+      "peak_memory_mib": 6411,
+      "peak_steady_memory_mib": 6320,
+      "peak_gpu_util_pct": 95,
+      "peak_encoder_util_pct": 92,
+      "peak_encoder_sessions": 5,
+      "observation_gpu_samples": 27
+    },
+    {
+      "target_tasks": 6,
+      "issues": {},
+      "observation_seconds": 30.127,
+      "decoded_fps": [
+        44.58,
+        44.91,
+        44.94,
+        44.94,
+        44.48,
+        42.06
+      ],
+      "peak_memory_mib": 7576,
+      "peak_steady_memory_mib": 7576,
+      "peak_gpu_util_pct": 95,
+      "peak_encoder_util_pct": 91,
+      "peak_encoder_sessions": 6,
+      "observation_gpu_samples": 28
+    }
+  ],
+  "sampling_errors": [],
+  "instances": [
+    {
+      "instance": 1,
+      "frames": 20400,
+      "max_frame_gap_s": 0.26441800221800804,
+      "errors": [],
+      "ue_pid": 3746952,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "failure_log_lines": [],
+      "native_encoder_path": true,
+      "render_cuda_contexts": [
+        3
+      ],
+      "crash_markers": [],
+      "device_oom_markers": [],
+      "allocation_error_markers": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    },
+    {
+      "instance": 2,
+      "frames": 16622,
+      "max_frame_gap_s": 0.2373604541644454,
+      "errors": [],
+      "ue_pid": 3748579,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "failure_log_lines": [],
+      "native_encoder_path": true,
+      "render_cuda_contexts": [
+        3
+      ],
+      "crash_markers": [],
+      "device_oom_markers": [],
+      "allocation_error_markers": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    },
+    {
+      "instance": 3,
+      "frames": 12773,
+      "max_frame_gap_s": 0.254309831187129,
+      "errors": [],
+      "ue_pid": 3750094,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "failure_log_lines": [],
+      "native_encoder_path": true,
+      "render_cuda_contexts": [
+        3
+      ],
+      "crash_markers": [],
+      "device_oom_markers": [],
+      "allocation_error_markers": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    },
+    {
+      "instance": 4,
+      "frames": 8825,
+      "max_frame_gap_s": 0.23846169468015432,
+      "errors": [],
+      "ue_pid": 3753196,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "failure_log_lines": [],
+      "native_encoder_path": true,
+      "render_cuda_contexts": [
+        3
+      ],
+      "crash_markers": [],
+      "device_oom_markers": [],
+      "allocation_error_markers": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    },
+    {
+      "instance": 5,
+      "frames": 4729,
+      "max_frame_gap_s": 0.23263607220724225,
+      "errors": [],
+      "ue_pid": 3754760,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "failure_log_lines": [],
+      "native_encoder_path": true,
+      "render_cuda_contexts": [
+        3
+      ],
+      "crash_markers": [],
+      "device_oom_markers": [],
+      "allocation_error_markers": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    },
+    {
+      "instance": 6,
+      "frames": 1271,
+      "max_frame_gap_s": 0.13565209601074457,
+      "errors": [],
+      "ue_pid": 3756539,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "ue_exit_before_cleanup": null,
+      "connection_state_before_cleanup": "connected",
+      "failure_log_lines": [],
+      "native_encoder_path": true,
+      "render_cuda_contexts": [
+        3
+      ],
+      "crash_markers": [],
+      "device_oom_markers": [],
+      "allocation_error_markers": [],
+      "ue_exit_after_cleanup": 143,
+      "signalling_exit_after_cleanup": -15
+    }
+  ]
+}
