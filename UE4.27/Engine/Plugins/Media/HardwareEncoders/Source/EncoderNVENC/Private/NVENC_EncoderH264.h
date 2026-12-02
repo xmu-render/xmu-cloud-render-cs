@@ -72,16 +72,12 @@ namespace AVEncoder
             FDateTime LastKeyFrameTime = 0;
 			bool bForceNextKeyframe = false;
             uint32 LastEncodedQP = 0;
-            uint64 CrossGPUEncodedPackets = 0;
 
             struct FInputOutput
             {
                 const AVEncoder::FVideoEncoderInputFrameImpl* SourceFrame = nullptr;
 
                 void*  InputTexture = nullptr;
-                // Cross-device resources belong to this in-flight buffer, never shared.
-                void* TransferArray = nullptr;
-                void* TransferHost = nullptr;
                 uint32 Width = 0;
                 uint32 Height = 0;
                 uint32 Pitch = 0;
@@ -105,7 +101,6 @@ namespace AVEncoder
             FInputOutput* CreateBuffer();
             void DestroyBuffer(FInputOutput *InBuffer);
             bool RegisterInputTexture(FInputOutput &InBuffer, void *InTexture, FIntPoint TextureSize);
-            bool CopyCrossGPU(FInputOutput& InBuffer);
             bool UnregisterInputTexture(FInputOutput &InBuffer);
             bool MapInputTexture(FInputOutput &InBuffer);
             bool UnmapInputTexture(FInputOutput &InBuffer);
@@ -123,9 +118,7 @@ namespace AVEncoder
         EVideoFrameFormat FrameFormat = EVideoFrameFormat::Undefined;
 
         // this could be a TRefCountPtr<ID3D11Device>, CUcontext or void*
-        void* EncoderDevice = nullptr;
-        void* RenderDevice = nullptr;
-        bool bCrossGPU = false;
+        void* EncoderDevice;
     };
 
 }

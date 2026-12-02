@@ -13,8 +13,6 @@
 #include "CudaModule.h"
 #include "Misc/ScopedEvent.h"
 #include "Async/Async.h"
-#include "Misc/CommandLine.h"
-#include "Misc/Parse.h"
 #include <stdio.h>
 
 #define MAX_GPU_INDEXES 50
@@ -207,30 +205,6 @@ namespace AVEncoder
 #endif
 		case AVEncoder::EVideoFrameFormat::CUDA_R8G8B8A8_UNORM:
 			EncoderDevice = InputFrameFactory->GetCUDAEncoderContext();
-			RenderDevice = EncoderDevice;
-			{
-				FString BusId;
-				if (FParse::Value(FCommandLine::Get(), TEXT("NVENCEncoderPCIBusID="), BusId))
-				{
-					auto CUDA = FCUDAModule::CUDA();
-					CUdevice Target;
-					if (CUDA.cuDeviceGetByPCIBusId(&Target, TCHAR_TO_UTF8(*BusId)) != CUDA_SUCCESS)
-					{
-						UE_LOG(LogEncoderNVENC, Error, TEXT("[CrossGPU] Invalid encoder PCI bus ID: %s"), *BusId);
-						return false;
-					}
-					CUDA.cuCtxPushCurrent((CUcontext)RenderDevice);
-					CUdevice Source;
-					CUDA.cuCtxGetDevice(&Source);
-					CUDA.cuCtxPopCurrent(nullptr);
-					bCrossGPU = Source != Target;
-					if (bCrossGPU)
-					{
-						EncoderDevice = FModuleManager::GetModuleChecked<FCUDAModule>("CUDA").GetCudaContextForDevice(Target);
-					}
-					UE_LOG(LogEncoderNVENC, Display, TEXT("[CrossGPU] render CUDA=%d encoder CUDA=%d PCI=%s host-staging=%d"), Source, Target, *BusId, bCrossGPU);
-				}
-			}
 			break;
 		case AVEncoder::EVideoFrameFormat::Undefined:
 		default:
@@ -681,10 +655,6 @@ namespace AVEncoder
 
 								Packet.Data = static_cast<const uint8*>(Buffer->BitstreamData);
 								Packet.DataSize = Buffer->BitstreamDataSize;
-								if (Encoder.bCrossGPU && (++CrossGPUEncodedPackets % 120) == 1)
-								{
-									UE_LOG(LogEncoderNVENC, Display, TEXT("[CrossGPU] Encoded packets=%llu bytes=%u size=%ux%u"), CrossGPUEncodedPackets, Packet.DataSize, Buffer->Width, Buffer->Height);
-								}
 								
 								if(Buffer->PictureType & NV_ENC_PIC_TYPE_IDR)
 								{
@@ -829,11 +799,6 @@ namespace AVEncoder
 		if(!Buffer)
 		{
 			Buffer = CreateBuffer();
-			if (!Buffer)
-			{
-				InFrame->Release();
-				return nullptr;
-			}
 			Buffer->SourceFrame = InFrame;
 
 			if(Buffer && !RegisterInputTexture(*Buffer, TextureToCompress, FIntPoint(InFrame->GetWidth(), InFrame->GetHeight())))
@@ -848,47 +813,7 @@ namespace AVEncoder
 			Buffer->SourceFrame = InFrame;
 		}
 
-		if (Buffer && Encoder.bCrossGPU && !CopyCrossGPU(*Buffer))
-		{
-			Buffer->SourceFrame->Release();
-			DestroyBuffer(Buffer);
-			return nullptr;
-		}
 		return Buffer;
-	}
-
-	bool FVideoEncoderNVENC_H264::FNVENCLayer::CopyCrossGPU(FInputOutput& Buffer)
-	{
-		auto CUDA = FCUDAModule::CUDA();
-		CUDA_MEMCPY2D Copy = {};
-		Copy.srcMemoryType = CU_MEMORYTYPE_ARRAY;
-		Copy.srcArray = (CUarray)Buffer.InputTexture;
-		Copy.dstMemoryType = CU_MEMORYTYPE_HOST;
-		Copy.dstHost = Buffer.TransferHost;
-		Copy.dstPitch = Copy.WidthInBytes = Buffer.Width * 4;
-		Copy.Height = Buffer.Height;
-		CUDA.cuCtxPushCurrent((CUcontext)Encoder.RenderDevice);
-		CUresult Result = CUDA.cuMemcpy2D(&Copy);
-		CUDA.cuCtxPopCurrent(nullptr);
-		if (Result == CUDA_SUCCESS)
-		{
-			Copy = {};
-			Copy.srcMemoryType = CU_MEMORYTYPE_HOST;
-			Copy.srcHost = Buffer.TransferHost;
-			Copy.srcPitch = Copy.WidthInBytes = Buffer.Width * 4;
-			Copy.Height = Buffer.Height;
-			Copy.dstMemoryType = CU_MEMORYTYPE_ARRAY;
-			Copy.dstArray = (CUarray)Buffer.TransferArray;
-			CUDA.cuCtxPushCurrent((CUcontext)Encoder.EncoderDevice);
-			Result = CUDA.cuMemcpy2D(&Copy);
-			CUDA.cuCtxPopCurrent(nullptr);
-		}
-		if (Result != CUDA_SUCCESS)
-		{
-			UE_LOG(LogEncoderNVENC, Error, TEXT("[CrossGPU] Transfer failed: %d"), Result);
-			return false;
-		}
-		return true;
 	}
 
 	FVideoEncoderNVENC_H264::FNVENCLayer::FInputOutput* FVideoEncoderNVENC_H264::FNVENCLayer::CreateBuffer()
@@ -930,14 +855,6 @@ namespace AVEncoder
 		}
 
 		// release source texture
-		if (Encoder.bCrossGPU)
-		{
-			auto CUDA = FCUDAModule::CUDA();
-			CUDA.cuCtxPushCurrent((CUcontext)Encoder.EncoderDevice);
-			if (InBuffer->TransferArray) CUDA.cuArrayDestroy((CUarray)InBuffer->TransferArray);
-			if (InBuffer->TransferHost) CUDA.cuMemFreeHost(InBuffer->TransferHost);
-			CUDA.cuCtxPopCurrent(nullptr);
-		}
 		InBuffer->InputTexture = nullptr;
 
 		delete InBuffer;
@@ -1017,28 +934,6 @@ namespace AVEncoder
 			}
 
 			RegisterParam.resourceToRegister = InTexture;
-			if (Encoder.bCrossGPU)
-			{
-				auto CUDA = FCUDAModule::CUDA();
-				CUDA.cuCtxPushCurrent((CUcontext)Encoder.EncoderDevice);
-				CUDA_ARRAY_DESCRIPTOR Desc = {};
-				Desc.Width = TextureSize.X;
-				Desc.Height = TextureSize.Y;
-				Desc.Format = CU_AD_FORMAT_UNSIGNED_INT8;
-				Desc.NumChannels = 4;
-				CUarray Array = nullptr;
-				CUresult Result = CUDA.cuArrayCreate(&Array, &Desc);
-				InBuffer.TransferArray = Array;
-				if (Result == CUDA_SUCCESS)
-					Result = CUDA.cuMemHostAlloc(&InBuffer.TransferHost, (size_t)TextureSize.X * TextureSize.Y * 4, CU_MEMHOSTALLOC_PORTABLE);
-				CUDA.cuCtxPopCurrent(nullptr);
-				if (Result != CUDA_SUCCESS)
-				{
-					UE_LOG(LogEncoderNVENC, Error, TEXT("[CrossGPU] Allocation failed: %d"), Result);
-					return false;
-				}
-				RegisterParam.resourceToRegister = InBuffer.TransferArray;
-			}
 
 			NVENCSTATUS Result = NVENC.nvEncRegisterResource(NVEncoder, &RegisterParam);
 			if(Result != NV_ENC_SUCCESS)

@@ -74,16 +74,5 @@ Desktop.ini
 Testdemo/Packaged_SourceUE_Linux
 
 node_modules/
-__pycache__/
-*.pyc
 package.json
 package-lock.json
-
-# Local GPU test output
-/Saved/ScriptLogs/
-/Saved/ScriptPids/
-/reports/gpu3-render-gpu4-encode/*.log
-/reports/gpu3-render-gpu4-encode/*.sdp
-/reports/gpu3-render-gpu4-encode/.~lock.*
-/reports/gpu3-render-gpu4-encode/editor-wrapper.sh
-/reports/gpu3-render-gpu4-encode/signalling-config.json
